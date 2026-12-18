@@ -425,7 +425,7 @@ function Row({
   }, [aiDraft, initialDraft, s.ai_draft_at]);
   const [sc, setSc] = useState<WritingScores>(
     () =>
-      (preferAiDraft ? aiScores : initialDraft?.scores ?? aiScores) ?? {
+      (preferAiDraft ? aiScores : (initialDraft?.scores ?? aiScores)) ?? {
         tr: s.score_tr ?? 6,
         cc: s.score_cc ?? 6,
         lr: s.score_lr ?? 6,
@@ -435,11 +435,10 @@ function Row({
   const [feedback, setFeedback] = useState(() =>
     preferAiDraft ? (aiDraft?.feedback ?? "") : (initialDraft?.feedback ?? s.feedback ?? aiDraft?.feedback ?? ""),
   );
-  const [corrections, setCorrections] = useState<WritingCorrection[]>(
-    () =>
-      preferAiDraft
-        ? aiCorrections
-        : (initialDraft?.corrections ?? (s.writing_corrections?.length ? s.writing_corrections : aiCorrections)),
+  const [corrections, setCorrections] = useState<WritingCorrection[]>(() =>
+    preferAiDraft
+      ? aiCorrections
+      : (initialDraft?.corrections ?? (s.writing_corrections?.length ? s.writing_corrections : aiCorrections)),
   );
   const [selectedText, setSelectedText] = useState("");
   const [fixedText, setFixedText] = useState("");

@@ -125,6 +125,16 @@ export interface Test {
   created_at?: string;
 }
 
+// 1 câu transcript đã canh giờ — nền tảng cho highlight/tua/lặp theo câu.
+export interface TranscriptCue {
+  i: number;
+  start: number; // giây
+  end: number; // giây
+  text: string;
+}
+
+export type AlignStatus = "pending" | "aligned" | "error";
+
 export interface Passage {
   id: string;
   test_id: string;
@@ -132,6 +142,13 @@ export interface Passage {
   body: string | null;
   media_url: string | null;
   sort_order: number;
+  // Listening Lab (Phase 1)
+  transcript_raw?: string | null;
+  transcript_cues?: TranscriptCue[] | null;
+  duration_sec?: number | null;
+  align_status?: AlignStatus | null;
+  align_error?: string | null;
+  aligned_at?: string | null;
 }
 
 // Câu hỏi phía ADMIN (có đáp án `correct`).
