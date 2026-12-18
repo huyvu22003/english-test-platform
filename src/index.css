@@ -5769,3 +5769,327 @@ main:focus-visible {
     flex-wrap: wrap;
   }
 }
+
+/* ==================== Listening Lab (site con /listening) ==================== */
+.ll-shell {
+  min-height: 100vh;
+  background: var(--bg, #fdf7f2);
+}
+.ll-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem clamp(16px, 3vw, 48px);
+  background: #fff;
+  border-bottom: 1px solid var(--border, #eee);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.ll-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: inherit;
+}
+.ll-brand-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.ll-nav {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ll-crumb {
+  padding: 0.6rem clamp(16px, 3vw, 48px) 0;
+  font-size: 0.9rem;
+  color: var(--muted, #777);
+}
+.ll-main {
+  max-width: min(1280px, 95vw);
+  margin: 0 auto;
+  padding: clamp(16px, 2.5vw, 32px) clamp(16px, 3vw, 48px) 64px;
+}
+
+/* Hero + thư viện */
+.ll-hero {
+  padding: 1.5rem 0 0.5rem;
+}
+.ll-hero h1 {
+  margin: 0.3rem 0 0.4rem;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+.ll-hero-stats {
+  display: flex;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+.ll-hero-stats strong {
+  display: block;
+  font-size: 1.6rem;
+}
+.ll-hero-stats span {
+  color: var(--muted, #777);
+  font-size: 0.85rem;
+}
+.ll-topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin-top: 1.5rem;
+}
+.ll-topic h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+.ll-test-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.9rem;
+}
+.ll-test-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border, #eee);
+  border-radius: 14px;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.ll-test-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.07);
+}
+.ll-test-icon {
+  font-size: 1.5rem;
+}
+.ll-test-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.ll-test-head h1 {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+}
+.ll-section-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.ll-section-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border, #e3e3e3);
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+.ll-section-tabs button.active {
+  background: var(--brand, #f2681f);
+  border-color: var(--brand, #f2681f);
+  color: #fff;
+}
+.ll-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok, #38a169);
+}
+
+/* ---------- Player ---------- */
+.lp {
+  background: #fff;
+  border: 1px solid var(--border, #eee);
+  border-radius: 16px;
+  padding: 1rem 1.1rem 1.2rem;
+}
+.lp-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border, #f0f0f0);
+}
+.lp-play {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: var(--brand, #f2681f);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  flex: none;
+}
+.lp-ctl {
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e3e3e3);
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.lp-ctl.on {
+  background: var(--brand, #f2681f);
+  border-color: var(--brand, #f2681f);
+  color: #fff;
+}
+.lp-ctl:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.lp-seek-wrap {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 200px;
+}
+.lp-seek {
+  flex: 1;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background-color: #eee;
+  background-image: linear-gradient(var(--brand, #f2681f), var(--brand, #f2681f));
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.lp-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--brand, #f2681f);
+  cursor: pointer;
+}
+.lp-seek::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: none;
+  border-radius: 50%;
+  background: var(--brand, #f2681f);
+  cursor: pointer;
+}
+.lp-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  color: var(--muted, #777);
+  white-space: nowrap;
+}
+.lp-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.lp-speed select {
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e3e3e3);
+}
+.lp-transcript-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0.9rem 0 0.5rem;
+}
+.lp-transcript-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.lp-cues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 48vh;
+  overflow-y: auto;
+  border: 1px solid var(--border, #f0f0f0);
+  border-radius: 12px;
+}
+.lp-cues li + li {
+  border-top: 1px solid var(--border, #f4f4f4);
+}
+.lp-cue {
+  width: 100%;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.8rem;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.6;
+}
+.lp-cue:hover {
+  background: rgba(242, 104, 31, 0.06);
+}
+.lp-cue.active {
+  background: rgba(242, 104, 31, 0.12);
+  box-shadow: inset 3px 0 0 var(--brand, #f2681f);
+}
+.lp-cue.active .lp-cue-text {
+  font-weight: 600;
+}
+.lp-cue.looping {
+  background: rgba(109, 40, 217, 0.1);
+  box-shadow: inset 3px 0 0 #6d28d9;
+}
+.lp-cue-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--muted, #999);
+  padding-top: 0.15rem;
+  min-width: 42px;
+}
+.lp-raw {
+  border: 1px solid var(--border, #f0f0f0);
+  border-radius: 12px;
+  padding: 0.9rem;
+  max-height: 48vh;
+  overflow-y: auto;
+}
+.lp-raw .prewrap {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.lp-hints {
+  margin-top: 0.75rem;
+}
+.lp-hints kbd {
+  background: #f3f3f3;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.8em;
+}
+@media (max-width: 640px) {
+  .lp-seek-wrap {
+    order: 10;
+    flex-basis: 100%;
+  }
+}

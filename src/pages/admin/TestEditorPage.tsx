@@ -424,12 +424,22 @@ function MetaForm({
 function PassageRow({ passage, onChanged }: { passage: Passage; onChanged: () => void }) {
   const [body, setBody] = useState(passage.body ?? "");
   const [media, setMedia] = useState(passage.media_url ?? "");
+  const [transcript, setTranscript] = useState(passage.transcript_raw ?? "");
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const isAudio = passage.kind === "audio";
+  const cueCount = passage.transcript_cues?.length ?? 0;
 
   async function save() {
-    await savePassage({ ...passage, body: body || null, media_url: media || null });
+    // Transcript đổi -> xóa cues cũ + đặt lại trạng thái để bot canh giờ lại.
+    const transcriptChanged = (passage.transcript_raw ?? "") !== transcript;
+    await savePassage({
+      ...passage,
+      body: body || null,
+      media_url: media || null,
+      transcript_raw: transcript || null,
+      ...(transcriptChanged ? { transcript_cues: null, align_status: null, align_error: null } : {}),
+    });
     onChanged();
   }
   async function remove() {
@@ -481,6 +491,33 @@ function PassageRow({ passage, onChanged }: { passage: Passage; onChanged: () =>
         ) : (
           <img src={media} alt="tư liệu" style={{ maxWidth: "100%", marginTop: 6, borderRadius: 8 }} />
         ))}
+
+      {isAudio && (
+        <>
+          <label className="field">
+            <span>Transcript (cho Listening Lab) — dán lời thoại chuẩn, mỗi câu 1 dòng</span>
+            <textarea
+              rows={6}
+              value={transcript}
+              onChange={(e) => setTranscript(e.target.value)}
+              placeholder={"Good morning, and welcome to the museum.\nToday we'll start in the main hall."}
+            />
+          </label>
+          <p className="muted small">
+            {passage.align_status === "aligned" ? (
+              <span className="ok-text">✓ Đã canh giờ {cueCount} câu — học viên nghe có transcript bám theo.</span>
+            ) : passage.align_status === "pending" ? (
+              "⏳ Đang chờ bot canh giờ…"
+            ) : passage.align_status === "error" ? (
+              <span className="warn-text">Canh giờ lỗi: {passage.align_error}</span>
+            ) : transcript ? (
+              "Đã có transcript, chờ bot canh giờ ở lượt quét tới."
+            ) : (
+              "Chưa có transcript. Thiếu transcript thì player vẫn nghe được nhưng không bám câu."
+            )}
+          </p>
+        </>
+      )}
 
       <div className="actions">
         <button className="btn small" onClick={save}>
