@@ -10,6 +10,8 @@ import { MAX_ALLOWED_VIOLATIONS, useAntiCheat } from "../../lib/antiCheat";
 import { isAnswered, formatError, countWords } from "../../lib/utils";
 import { ErrorBox, Spinner } from "../../components/common";
 import { ExamBar, ExamSubmitPanel } from "../../components/ExamLayout";
+import ExamAudioBar from "../../components/ExamAudioBar";
+import QuestionNavigator from "../../components/QuestionNavigator";
 import type { AnswerMap, PublicQuestion, PublicTest } from "../../lib/types";
 
 const TFNG_OPTIONS: { value: string; label: string }[] = [
@@ -48,6 +50,24 @@ export default function ExamPage() {
   const [submitErr, setSubmitErr] = useState<string | null>(null);
   const startedAtRef = useRef<string>("");
   const submittingRef = useRef(false);
+  // Điều hướng theo câu (chế độ Nghe): câu đang xem + câu đánh dấu xem lại.
+  const [current, setCurrent] = useState(0);
+  const [flagged, setFlagged] = useState<Set<number>>(() => new Set());
+  const questionRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const jumpToQuestion = useCallback((i: number) => {
+    setCurrent(i);
+    questionRefs.current[i]?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, []);
+
+  const toggleFlag = useCallback((i: number) => {
+    setFlagged((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+  }, []);
 
   const ac = useAntiCheat(started && !submitting && !lockedByViolations);
   const isWriting = data.data?.topic.skill === "writing";
@@ -116,6 +136,25 @@ export default function ExamPage() {
     }
   }, [started, lockedByViolations, ac.violations, doSubmit]);
 
+  // Câu đang xem = câu gần giữa màn hình nhất, để dãy số dưới đáy bám theo.
+  const questionCount = data.data?.questions.length ?? 0;
+  useEffect(() => {
+    if (!started || questionCount === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        const idx = Number((visible.target as HTMLElement).dataset.qIndex);
+        if (Number.isFinite(idx)) setCurrent(idx);
+      },
+      { rootMargin: "-45% 0px -45% 0px", threshold: [0, 0.25, 0.5, 1] },
+    );
+    questionRefs.current.slice(0, questionCount).forEach((el) => el && observer.observe(el));
+    return () => observer.disconnect();
+  }, [started, questionCount]);
+
   if (data.loading)
     return (
       <div className="wrap">
@@ -133,6 +172,11 @@ export default function ExamPage() {
   const { test, topic, passages, questions } = data.data;
   const answeredCount = questions.filter((q) => isAnswered(answers[q.id])).length;
   const locked = submitting || lockedByViolations;
+  const isListening = topic.skill === "listening";
+  const audioPassage = passages.find((p) => p.kind === "audio" && p.media_url);
+  // Layout kiểu phòng thi Nghe: thanh audio trên, dãy số câu dưới.
+  const examAudioLayout = isListening && Boolean(audioPassage) && !isWriting;
+  const answeredFlags = questions.map((q) => isAnswered(answers[q.id]));
 
   // Màn hướng dẫn + bắt đầu (cần cử chỉ người dùng để vào fullscreen).
   if (!started) {
@@ -182,6 +226,66 @@ export default function ExamPage() {
             Bắt đầu làm bài
           </button>
         </div>
+      </div>
+    );
+  }
+
+  if (examAudioLayout && audioPassage?.media_url) {
+    return (
+      <div className="exam-audio-shell">
+        <ExamAudioBar
+          src={audioPassage.media_url}
+          playOnce={Boolean(test.audio_play_once)}
+          storageKey={`${test.id}:${audioPassage.id}`}
+          autoStart={Boolean(test.audio_play_once)}
+          secondsLeft={secondsLeft}
+        />
+        {ac.warning && <div className="warn-banner">{ac.warning}</div>}
+
+        <div className="exam-audio-body">
+          {passages
+            .filter((p) => p.kind === "reading" && (p.body || p.media_url))
+            .map((p) => (
+              <div className="card passage exam-material-card" key={p.id}>
+                {p.body && <div className="passage-body">{p.body}</div>}
+                {p.media_url && <img src={p.media_url} alt="" style={{ maxWidth: "100%" }} />}
+              </div>
+            ))}
+
+          {questions.map((q, i) => (
+            <div
+              key={q.id}
+              data-q-index={i}
+              ref={(el) => {
+                questionRefs.current[i] = el;
+              }}
+            >
+              <QuestionView
+                index={i + 1}
+                q={q}
+                value={answers[q.id]}
+                disabled={locked}
+                onChange={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
+              />
+            </div>
+          ))}
+
+          {submitErr && <ErrorBox msg={submitErr} />}
+        </div>
+
+        <QuestionNavigator
+          total={questions.length}
+          answered={answeredFlags}
+          flagged={flagged}
+          current={current}
+          label={`${topic.name} · Đề ${test.version_label}${
+            ac.violations > 0 ? ` · vi phạm ${ac.violations}/${MAX_ALLOWED_VIOLATIONS}` : ""
+          }`}
+          submitting={submitting}
+          onJump={jumpToQuestion}
+          onToggleFlag={toggleFlag}
+          onSubmit={() => doSubmit("manual")}
+        />
       </div>
     );
   }

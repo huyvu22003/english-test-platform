@@ -122,6 +122,7 @@ export interface Test {
   time_limit_min: number;
   min_words: number;
   active: boolean;
+  audio_play_once?: boolean; // chế độ thi: audio chỉ phát 1 lượt, không tua/nghe lại
   created_at?: string;
 }
 

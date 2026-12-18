@@ -6093,3 +6093,240 @@ main:focus-visible {
     flex-basis: 100%;
   }
 }
+
+/* ============ Phòng thi Nghe: thanh audio trên + dãy số câu dưới ============ */
+.exam-audio-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg, #faf7f4);
+}
+.exam-audio-body {
+  flex: 1;
+  width: 100%;
+  max-width: min(1100px, 94vw);
+  margin: 0 auto;
+  padding: 1.25rem 0 10rem; /* chừa chỗ cho dãy số sticky */
+}
+
+/* --- thanh audio --- */
+.eab {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.6rem clamp(12px, 2.5vw, 28px);
+  background: #fff;
+  border-bottom: 1px solid var(--border, #eee);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+.eab-play {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: var(--brand, #f2681f);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  flex: none;
+}
+.eab-play:disabled {
+  background: #cfcfcf;
+  cursor: not-allowed;
+}
+.eab-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  color: var(--muted, #777);
+  white-space: nowrap;
+}
+.eab-track {
+  flex: 1 1 220px;
+  min-width: 160px;
+  display: flex;
+  align-items: center;
+}
+.eab-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #ececec;
+  overflow: hidden;
+}
+.eab-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--brand, #f2681f);
+  transition: width 0.2s linear;
+}
+.eab-seek {
+  width: 100%;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background-color: #ececec;
+  background-image: linear-gradient(var(--brand, #f2681f), var(--brand, #f2681f));
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.eab-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--brand, #f2681f);
+  cursor: pointer;
+}
+.eab-vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.eab-vol input {
+  width: 80px;
+}
+.eab-rate {
+  padding: 0.3rem 0.45rem;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e3e3e3);
+}
+.eab-once {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #b45309;
+  background: #fdf0e3;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.eab-timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  background: #fdf0e3;
+  color: #b45309;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.eab-timer.danger {
+  background: #fde2e2;
+  color: #c53030;
+}
+
+/* --- dãy số câu --- */
+.qnav {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  background: #fff;
+  border-top: 1px solid var(--border, #eee);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  padding: 0.5rem clamp(12px, 2.5vw, 28px) 0.65rem;
+}
+.qnav-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.qnav-label {
+  font-size: 0.82rem;
+  color: var(--muted, #777);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 45%;
+}
+.qnav-progress {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #ececec;
+  overflow: hidden;
+}
+.qnav-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--ok, #38a169);
+  transition: width 0.25s ease;
+}
+.qnav-count {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, #777);
+  white-space: nowrap;
+}
+.qnav-bottom {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.qnav-flag {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e3e3e3);
+  background: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--muted, #999);
+}
+.qnav-flag.on {
+  background: #fdf0e3;
+  border-color: #f0b67a;
+  color: #b45309;
+}
+.qnav-chips {
+  flex: 1;
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+.qnav-chip {
+  flex: none;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e3e3e3);
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  position: relative;
+}
+.qnav-chip.done {
+  background: #eef7f0;
+  border-color: #9ed3b0;
+  color: #1f7a45;
+}
+.qnav-chip.current {
+  border-color: var(--brand, #f2681f);
+  box-shadow: 0 0 0 2px rgba(242, 104, 31, 0.25);
+}
+.qnav-chip.flagged::after {
+  content: "⚑";
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  font-size: 0.6rem;
+  color: #b45309;
+}
+.qnav-submit {
+  flex: none;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .qnav-label {
+    display: none;
+  }
+  .eab-vol {
+    display: none;
+  }
+}
