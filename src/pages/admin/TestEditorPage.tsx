@@ -292,6 +292,7 @@ function MetaForm({
   const [purpose, setPurpose] = useState<Test["purpose"]>(restoredDraft?.purpose ?? test.purpose);
   const [threshold, setThreshold] = useState(restoredDraft?.threshold ?? test.pass_threshold ?? 0.6);
   const [active, setActive] = useState(restoredDraft?.active ?? test.active);
+  const [playOnce, setPlayOnce] = useState(test.audio_play_once ?? false);
   const [hasRestoredDraft, setHasRestoredDraft] = useState(Boolean(restoredDraft));
   const [lastSavedDraft, setLastSavedDraft] = useState<MetaDraft | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -323,6 +324,7 @@ function MetaForm({
         time_limit_min: Number(time) || 0,
         min_words: Number(minWords) || 0,
         active,
+        audio_play_once: playOnce,
       });
       setLastSavedDraft(draft);
       removeMetaDraft(draftKey);
@@ -407,6 +409,10 @@ function MetaForm({
       <label className="check">
         <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
         <span>Mở cho học sinh (active)</span>
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={playOnce} onChange={(e) => setPlayOnce(e.target.checked)} />
+        <span>Audio chỉ nghe 1 lần (chế độ thi) — tự phát, không tua lùi, không nghe lại</span>
       </label>
       <div className="actions">
         <button className="btn primary" onClick={save}>
