@@ -123,6 +123,7 @@ export interface Test {
   min_words: number;
   active: boolean;
   audio_play_once?: boolean; // chế độ thi: audio chỉ phát 1 lượt, không tua/nghe lại
+  transfer_minutes?: number; // phút chuyển đáp án sau khi hết audio (IELTS: 10)
   created_at?: string;
 }
 
@@ -174,6 +175,8 @@ export interface PublicQuestion {
   prompt: string;
   options: string[];
   points: number;
+  /** Giới hạn số từ cho câu điền ("NO MORE THAN TWO WORDS"). null = không kiểm tra. */
+  max_words?: number | null;
 }
 
 export interface PublicTest {

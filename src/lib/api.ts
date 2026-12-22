@@ -766,3 +766,12 @@ export async function listSurveyResponses(surveyKey?: string): Promise<SurveyRes
   if (surveyKey) q = q.eq("survey_key", surveyKey);
   return unwrap(await q) as SurveyResponse[];
 }
+
+// ---------- Listening v2 (thử nghiệm, chưa thay bài thi hiện tại) ----------
+// Dùng RPC riêng: câu hỏi theo đúng thứ tự, lựa chọn không xáo, có max_words.
+export async function getTestV2(testId: string): Promise<PublicTest> {
+  const res = await db().rpc("rpc_get_test_v2", { p_test_id: testId });
+  const data = unwrap(res) as PublicTest;
+  if (!data || !data.test) throw new Error("Không tìm thấy đề (hoặc đề đã bị khóa).");
+  return data;
+}
