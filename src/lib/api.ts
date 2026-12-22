@@ -728,3 +728,41 @@ export async function deleteSubmission(id: string): Promise<void> {
   const { error } = await db().from("submissions").delete().eq("id", id);
   if (error) throw new Error(error.message);
 }
+
+// ---------- Phiếu khảo sát chức năng (/khao-sat) ----------
+export interface SurveyResponse {
+  id: string;
+  survey_key: string;
+  respondent: string | null;
+  answers: Record<string, string[]>;
+  markdown: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// Nộp phiếu qua RPC security definer (anon gửi được, không mở insert thẳng vào bảng).
+// Truyền lại id của lần nộp trước để cập nhật đúng bản ghi thay vì tạo bản trùng.
+export async function submitSurvey(args: {
+  surveyKey: string;
+  respondent: string;
+  answers: Record<string, string[]>;
+  markdown: string;
+  id?: string | null;
+}): Promise<{ id: string }> {
+  const res = await db().rpc("rpc_submit_survey", {
+    p_survey_key: args.surveyKey,
+    p_respondent: args.respondent || null,
+    p_answers: args.answers,
+    p_markdown: args.markdown,
+    p_id: args.id ?? null,
+    p_user_agent: typeof navigator === "undefined" ? null : navigator.userAgent.slice(0, 300),
+  });
+  return unwrap(res) as { id: string };
+}
+
+// Giáo viên đã đăng nhập xem danh sách phản hồi.
+export async function listSurveyResponses(surveyKey?: string): Promise<SurveyResponse[]> {
+  let q = db().from("survey_responses").select("*").order("created_at", { ascending: false });
+  if (surveyKey) q = q.eq("survey_key", surveyKey);
+  return unwrap(await q) as SurveyResponse[];
+}

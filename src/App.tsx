@@ -15,6 +15,7 @@ const ProgressPage = lazy(() => import("./pages/student/ProgressPage"));
 const SpeakingExamPage = lazy(() => import("./pages/student/SpeakingExamPage"));
 const ListeningLabPage = lazy(() => import("./pages/listening/ListeningLabPage"));
 const ListeningTestPage = lazy(() => import("./pages/listening/ListeningTestPage"));
+const SurveyPage = lazy(() => import("./pages/survey/SurveyPage"));
 const SessionEntryPage = lazy(() => import("./pages/student/SessionEntryPage"));
 const SessionExamPage = lazy(() => import("./pages/student/SessionExamPage"));
 
@@ -91,6 +92,7 @@ export default function App() {
               <Route path="/exam/:testId" element={<ExamPage />} />
               <Route path="/listening" element={<ListeningLabPage />} />
               <Route path="/listening/:testId" element={<ListeningTestPage />} />
+              <Route path="/khao-sat" element={<SurveyPage />} />
               <Route path="/exam-room" element={<SessionEntryPage />} />
               <Route path="/session/:sessionId" element={<SessionExamPage />} />
               <Route path="/result" element={<ResultPage />} />

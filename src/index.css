@@ -6330,3 +6330,194 @@ main:focus-visible {
     display: none;
   }
 }
+
+/* ==================== Phiếu khảo sát /khao-sat (mobile-first) ==================== */
+.sv {
+  min-height: 100vh;
+  background: var(--bg, #fbf7f3);
+  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+}
+.sv-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+}
+.sv-hero {
+  background: #fdeee4;
+  border-bottom: 1px solid var(--border, #e4d9ce);
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 0 20px;
+}
+.sv-hero h1 {
+  font-size: clamp(22px, 5vw, 28px);
+  line-height: 1.25;
+  margin: 6px 0 8px;
+}
+.sv-lede {
+  color: var(--muted, #6f655d);
+  margin: 0;
+  font-size: 15px;
+}
+.sv-howto {
+  margin-top: 14px;
+  background: #fff;
+  border: 1px solid var(--border, #e4d9ce);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14.5px;
+}
+.sv-howto ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.sv-howto li {
+  margin: 3px 0;
+}
+.sv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.sv-legend .tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.sv-legend .tag.have {
+  background: #e6f4ec;
+  color: #1f7a45;
+}
+.sv-legend .tag.build {
+  background: #fdf0dd;
+  color: #9a5b00;
+}
+
+.sv-card {
+  background: #fff;
+  border: 1px solid var(--border, #e4d9ce);
+  border-radius: 14px;
+  padding: 16px 14px;
+  margin-top: 14px;
+}
+.sv-card > h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+.sv-num {
+  color: var(--brand, #e2621c);
+  font-size: 13px;
+  font-weight: 800;
+  margin-right: 7px;
+}
+.sv-note {
+  color: var(--muted, #6f655d);
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.sv-field {
+  margin-top: 18px;
+}
+.sv-ask {
+  display: block;
+  font-weight: 700;
+  font-size: 15.5px;
+  margin-bottom: 8px;
+}
+.sv-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sv-opt {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 13px 12px;
+  min-height: 48px;
+  border: 1.5px solid var(--border, #e4d9ce);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.sv-opt input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  flex: none;
+  accent-color: var(--brand, #e2621c);
+}
+.sv-opt.on {
+  border-color: var(--brand, #e2621c);
+  background: #fdeee4;
+}
+.sv-opt-txt {
+  min-width: 0;
+  font-size: 15px;
+}
+.sv-sub {
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+  color: var(--muted, #6f655d);
+}
+.sv-sub.have {
+  color: #1f7a45;
+}
+.sv-sub.build {
+  color: #9a5b00;
+}
+.sv-sub.warn {
+  color: #b45309;
+}
+.sv-field input[type="text"],
+.sv-field textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  border: 1.5px solid var(--border, #e4d9ce);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 48px;
+  background: var(--bg, #fbf7f3);
+  color: inherit;
+}
+.sv-field textarea {
+  resize: vertical;
+}
+
+.sv-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: #fff;
+  border-top: 1px solid var(--border, #e4d9ce);
+  padding: 10px max(14px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-right, 0px));
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+}
+.sv-bar-row {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+}
+.sv-save {
+  flex: 1;
+  min-height: 52px;
+  font-size: 16px;
+  border-radius: 999px;
+}
+.sv-hint {
+  max-width: 720px;
+  margin: 8px auto 0;
+  font-size: 13px;
+  color: var(--muted, #6f655d);
+  text-align: center;
+}
+.sv-hint.ok {
+  color: #1f7a45;
+  font-weight: 700;
+}
