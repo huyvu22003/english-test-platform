@@ -22,10 +22,15 @@ import type { AnswerMap, PublicTest } from "../../lib/types";
 
 const DEFAULT_TRANSFER_MIN = 10;
 
-// Câu label bản đồ: chọn 1 đáp án mà mọi lựa chọn đều ngắn (A, B, C… hoặc i, ii, iii).
-// Nhận biết theo dữ liệu nên không phải thêm qtype mới — cách chấm giữ nguyên.
+// Câu label bản đồ: chọn 1 đáp án mà mọi lựa chọn là MỘT CHỮ CÁI (A, B, C…)
+// hoặc số La Mã (i, ii, iii…). Nhận biết theo dữ liệu nên không phải thêm
+// qtype mới — cách chấm giữ nguyên.
+// Cố tình KHÔNG nhận chữ số: "12"/"20"/"25" là trắc nghiệm thường, không phải label.
+const ROMAN = /^(i{1,3}|iv|vi{0,3}|ix|xi{0,2})$/i;
 function isLetterPick(q: { qtype: string; options: string[] }): boolean {
-  return q.qtype === "single" && q.options.length > 2 && q.options.every((o) => o.trim().length <= 3);
+  if (q.qtype !== "single" || q.options.length <= 2) return false;
+  const opts = q.options.map((o) => o.trim());
+  return opts.every((o) => /^[A-Za-z]$/.test(o)) || opts.every((o) => ROMAN.test(o));
 }
 
 export default function ListeningExamV2Page() {
