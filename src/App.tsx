@@ -16,6 +16,7 @@ const SpeakingExamPage = lazy(() => import("./pages/student/SpeakingExamPage"));
 const ListeningLabPage = lazy(() => import("./pages/listening/ListeningLabPage"));
 const ListeningTestPage = lazy(() => import("./pages/listening/ListeningTestPage"));
 const SurveyPage = lazy(() => import("./pages/survey/SurveyPage"));
+const ListeningExamV2Page = lazy(() => import("./pages/listening-v2/ListeningExamV2Page"));
 const SessionEntryPage = lazy(() => import("./pages/student/SessionEntryPage"));
 const SessionExamPage = lazy(() => import("./pages/student/SessionExamPage"));
 
@@ -93,6 +94,8 @@ export default function App() {
               <Route path="/listening" element={<ListeningLabPage />} />
               <Route path="/listening/:testId" element={<ListeningTestPage />} />
               <Route path="/khao-sat" element={<SurveyPage />} />
+              {/* Phòng thi Nghe v2 — thử nghiệm, chưa link từ trang chủ. */}
+              <Route path="/nghe-v2/:testId" element={<ListeningExamV2Page />} />
               <Route path="/exam-room" element={<SessionEntryPage />} />
               <Route path="/session/:sessionId" element={<SessionExamPage />} />
               <Route path="/result" element={<ResultPage />} />

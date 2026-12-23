@@ -434,6 +434,7 @@ function PassageRow({ passage, onChanged }: { passage: Passage; onChanged: () =>
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const isAudio = passage.kind === "audio";
+  const isImage = passage.kind === "image";
   const cueCount = passage.transcript_cues?.length ?? 0;
 
   async function save() {
@@ -474,7 +475,7 @@ function PassageRow({ passage, onChanged }: { passage: Passage; onChanged: () =>
 
   return (
     <div className="card sub editor-resource-card">
-      <div className="muted small">{isAudio ? "🎧 Audio" : "📄 Đoạn đọc"}</div>
+      <div className="muted small">{isAudio ? "🎧 Audio" : isImage ? "🗺️ Ảnh / Sơ đồ" : "📄 Đoạn đọc"}</div>
       {passage.kind === "reading" ? (
         <textarea rows={5} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Nội dung đoạn đọc…" />
       ) : null}
@@ -544,9 +545,9 @@ function NewPassage({
 }: {
   testId: string;
   onAdded: () => void;
-  defaultKind: "reading" | "audio";
+  defaultKind: "reading" | "audio" | "image";
 }) {
-  const [kind, setKind] = useState<"reading" | "audio">(defaultKind);
+  const [kind, setKind] = useState<"reading" | "audio" | "image">(defaultKind);
   async function add() {
     await savePassage({ test_id: testId, kind, sort_order: 0, body: null, media_url: null });
     onAdded();
@@ -554,9 +555,10 @@ function NewPassage({
   return (
     <div className="card sub editor-add-resource">
       <div className="row-form">
-        <select value={kind} onChange={(e) => setKind(e.target.value as "reading" | "audio")}>
+        <select value={kind} onChange={(e) => setKind(e.target.value as "reading" | "audio" | "image")}>
           <option value="reading">Đoạn đọc</option>
           <option value="audio">Audio</option>
+          <option value="image">Ảnh / Sơ đồ (label bản đồ)</option>
         </select>
         <button className="btn small" onClick={add}>
           + Thêm tư liệu
@@ -791,7 +793,7 @@ function QuestionForm({
             <option value="">— Không —</option>
             {passages.map((p, i) => (
               <option key={p.id} value={p.id}>
-                {p.kind === "audio" ? "🎧" : "📄"} Tư liệu {i + 1}
+                {p.kind === "audio" ? "🎧" : p.kind === "image" ? "🗺️" : "📄"} Tư liệu {i + 1}
               </option>
             ))}
           </select>
