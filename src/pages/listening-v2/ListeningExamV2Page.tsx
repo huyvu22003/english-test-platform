@@ -15,10 +15,18 @@ import { isAnswered, formatError, countWords } from "../../lib/utils";
 import { ErrorBox, Spinner } from "../../components/common";
 import QuestionNavigator from "../../components/QuestionNavigator";
 import SectionAudioPlayer, { type SectionState } from "../../components/listening-v2/SectionAudioPlayer";
+import MapFigure from "../../components/listening-v2/MapFigure";
+import LetterChoice from "../../components/listening-v2/LetterChoice";
 import { QuestionView } from "../student/ExamPage";
 import type { AnswerMap, PublicTest } from "../../lib/types";
 
 const DEFAULT_TRANSFER_MIN = 10;
+
+// Câu label bản đồ: chọn 1 đáp án mà mọi lựa chọn đều ngắn (A, B, C… hoặc i, ii, iii).
+// Nhận biết theo dữ liệu nên không phải thêm qtype mới — cách chấm giữ nguyên.
+function isLetterPick(q: { qtype: string; options: string[] }): boolean {
+  return q.qtype === "single" && q.options.length > 2 && q.options.every((o) => o.trim().length <= 3);
+}
 
 export default function ListeningExamV2Page() {
   const { testId = "" } = useParams();
@@ -53,6 +61,15 @@ export default function ListeningExamV2Page() {
     [data.data],
   );
   const questions = useMemo(() => data.data?.questions ?? [], [data.data]);
+
+  // Tra nhanh ảnh sơ đồ theo tư liệu, để gắn vào đúng nhóm câu hỏi.
+  const imageByPassage = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of data.data?.passages ?? []) {
+      if (p.kind === "image" && p.media_url) m.set(p.id, p.media_url);
+    }
+    return m;
+  }, [data.data]);
 
   // Câu vượt quá giới hạn số từ của chính nó.
   const overLimit = useMemo(
@@ -272,6 +289,12 @@ export default function ListeningExamV2Page() {
           const v = answers[q.id];
           const words = typeof v === "string" ? countWords(v) : 0;
           const over = Boolean(q.max_words && typeof v === "string" && v.trim() && words > q.max_words);
+          // Ảnh sơ đồ hiện một lần, ngay trước câu đầu tiên của nhóm dùng nó.
+          const figure =
+            q.passage_id && questions.findIndex((x) => x.passage_id === q.passage_id) === i
+              ? imageByPassage.get(q.passage_id)
+              : undefined;
+          const letters = isLetterPick(q);
           return (
             <div
               key={q.id}
@@ -281,13 +304,29 @@ export default function ListeningExamV2Page() {
               }}
               className={over ? "v2-q over" : "v2-q"}
             >
-              <QuestionView
-                index={i + 1}
-                q={q}
-                value={v}
-                disabled={submitting}
-                onChange={(val) => setAnswers((a) => ({ ...a, [q.id]: val }))}
-              />
+              {figure && <MapFigure src={figure} label={`Sơ đồ cho câu ${i + 1}`} />}
+              {letters ? (
+                <div className="card question exam-question-card">
+                  <div className="q-prompt">
+                    <span className="q-no">{i + 1}.</span> {q.prompt}
+                  </div>
+                  <LetterChoice
+                    name={q.id}
+                    options={q.options}
+                    value={typeof v === "string" ? v : undefined}
+                    disabled={submitting}
+                    onChange={(val) => setAnswers((a) => ({ ...a, [q.id]: val }))}
+                  />
+                </div>
+              ) : (
+                <QuestionView
+                  index={i + 1}
+                  q={q}
+                  value={v}
+                  disabled={submitting}
+                  onChange={(val) => setAnswers((a) => ({ ...a, [q.id]: val }))}
+                />
+              )}
               {q.max_words ? (
                 <p className={`v2-wordlimit ${over ? "over" : ""}`}>
                   {over

@@ -140,7 +140,7 @@ export type AlignStatus = "pending" | "aligned" | "error";
 export interface Passage {
   id: string;
   test_id: string;
-  kind: "reading" | "audio";
+  kind: "reading" | "audio" | "image";
   body: string | null;
   media_url: string | null;
   sort_order: number;
