@@ -177,6 +177,8 @@ export interface PublicQuestion {
   points: number;
   /** Giới hạn số từ cho câu điền ("NO MORE THAN TWO WORDS"). null = không kiểm tra. */
   max_words?: number | null;
+  /** Số đáp án phải chọn cho câu multi ("Choose TWO letters"). null = không ràng buộc. */
+  select_count?: number | null;
 }
 
 export interface PublicTest {

@@ -6769,3 +6769,114 @@ main:focus-visible {
   font-size: 0.9rem;
   color: #a33;
 }
+
+/* ===== Phòng thi v2 — chế độ Đọc ===== */
+.v2-readbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.v2-readbar-title {
+  display: none;
+  font-weight: 700;
+  color: #11204a;
+}
+.v2bar-time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.v2-pane-toggle {
+  display: flex;
+  gap: 4px;
+  background: #e9eef7;
+  border-radius: 11px;
+  padding: 3px;
+}
+.v2-pane-toggle button {
+  border: 0;
+  background: transparent;
+  color: #46566f;
+  font: inherit;
+  font-weight: 600;
+  padding: 9px 18px;
+  min-height: 44px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.v2-pane-toggle button.on {
+  background: #11204a;
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(17, 32, 74, 0.3);
+}
+.v2-read {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.v2-read-passage {
+  background: #fff;
+  border: 1px solid var(--line, #e3e8f0);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.v2-read-img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.v2-read-body p {
+  margin: 0 0 14px;
+  line-height: 1.75;
+  font-size: 16.5px;
+}
+.v2-read-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* Màn hẹp: chỉ hiện một bên, bấm thanh trên để chuyển. */
+.v2-split.pane-read .v2-split-q,
+.v2-split.pane-q .v2-split-read {
+  display: none;
+}
+
+/* Màn rộng: hai cột cuộn độc lập, không phải cuộn lên xuống tìm đoạn văn. */
+@media (min-width: 960px) {
+  .v2-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .v2-split.pane-read .v2-split-q,
+  .v2-split.pane-q .v2-split-read {
+    display: block;
+  }
+  .v2-split-read {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+  }
+  .v2-read-shell .v2-pane-toggle {
+    display: none;
+  }
+  .v2-readbar-title {
+    display: block;
+  }
+}
+
+/* Câu "chọn đúng N đáp án" */
+.v2-selcount {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #9a5b00;
+}
+.v2-selcount.ok {
+  color: #1a7f4b;
+}
+.opt.muted-opt {
+  opacity: 0.45;
+}

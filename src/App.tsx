@@ -96,6 +96,8 @@ export default function App() {
               <Route path="/khao-sat" element={<SurveyPage />} />
               {/* Phòng thi Nghe v2 — thử nghiệm, chưa link từ trang chủ. */}
               <Route path="/nghe-v2/:testId" element={<ListeningExamV2Page />} />
+              {/* Tên chung: phòng thi v2 nhận cả Nghe lẫn Đọc, tự nhận theo tư liệu của đề. */}
+              <Route path="/thi-v2/:testId" element={<ListeningExamV2Page />} />
               <Route path="/exam-room" element={<SessionEntryPage />} />
               <Route path="/session/:sessionId" element={<SessionExamPage />} />
               <Route path="/result" element={<ResultPage />} />

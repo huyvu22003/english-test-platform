@@ -11,12 +11,14 @@ import { useAsync } from "../../lib/useAsync";
 import { useCountdownTimer } from "../../lib/useCountdownTimer";
 import { loadStudentIdentity } from "../../lib/studentSession";
 import { MAX_ALLOWED_VIOLATIONS, useAntiCheat } from "../../lib/antiCheat";
-import { isAnswered, formatError, countWords } from "../../lib/utils";
+import { isAnswered, formatError, countWords, fmtTime } from "../../lib/utils";
 import { ErrorBox, Spinner } from "../../components/common";
 import QuestionNavigator from "../../components/QuestionNavigator";
 import SectionAudioPlayer, { type SectionState } from "../../components/listening-v2/SectionAudioPlayer";
 import MapFigure from "../../components/listening-v2/MapFigure";
 import LetterChoice from "../../components/listening-v2/LetterChoice";
+import ReadingPanel from "../../components/listening-v2/ReadingPanel";
+import MultiChoice from "../../components/listening-v2/MultiChoice";
 import { QuestionView } from "../student/ExamPage";
 import type { AnswerMap, PublicTest } from "../../lib/types";
 
@@ -52,6 +54,8 @@ export default function ListeningExamV2Page() {
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [sectionIdx, setSectionIdx] = useState(0);
   const [sectionState, setSectionState] = useState<SectionState>("idle");
+  // Điện thoại chỉ hiện một bên; màn rộng hiện cả hai nên state này không dùng tới.
+  const [pane, setPane] = useState<"read" | "q">("read");
   const [current, setCurrent] = useState(0);
   const [flagged, setFlagged] = useState<Set<number>>(() => new Set());
   const [submitting, setSubmitting] = useState(false);
@@ -65,6 +69,13 @@ export default function ListeningExamV2Page() {
     () => (data.data?.passages ?? []).filter((p) => p.kind === "audio" && p.media_url),
     [data.data],
   );
+  // Tư liệu đọc: đoạn văn, và ảnh KHÔNG gắn với nhóm câu nào (ảnh minh họa bài đọc).
+  const readingPassages = useMemo(
+    () => (data.data?.passages ?? []).filter((p) => p.kind === "reading" && (p.body || p.media_url)),
+    [data.data],
+  );
+  // Không có audio mà có bài đọc -> phòng thi Đọc. Quyết theo dữ liệu, không theo tên route.
+  const isReading = sections.length === 0 && readingPassages.length > 0;
   const questions = useMemo(() => data.data?.questions ?? [], [data.data]);
 
   // Tra nhanh ảnh sơ đồ theo tư liệu, để gắn vào đúng nhóm câu hỏi.
@@ -196,12 +207,12 @@ export default function ListeningExamV2Page() {
   const transferMin = test.transfer_minutes ?? DEFAULT_TRANSFER_MIN;
   const audioSec = sections.reduce((s, p) => s + (p.duration_sec ?? 0), 0);
   // Có độ dài audio thì dùng audio + phút chuyển đáp án; không thì theo thời gian đề.
-  const totalSeconds = audioSec > 0 ? Math.round(audioSec) + transferMin * 60 : test.time_limit_min * 60;
+  const totalSeconds = !isReading && audioSec > 0 ? Math.round(audioSec) + transferMin * 60 : test.time_limit_min * 60;
 
-  if (sections.length === 0) {
+  if (sections.length === 0 && !isReading) {
     return (
       <div className="wrap">
-        <ErrorBox msg="Đề này chưa có tư liệu Audio nào — chưa thi được." />
+        <ErrorBox msg="Đề này chưa có tư liệu Audio hay bài đọc nào — chưa thi được." />
       </div>
     );
   }
@@ -210,14 +221,14 @@ export default function ListeningExamV2Page() {
     return (
       <div className="wrap exam-start-wrap">
         <div className="card exam-start-card">
-          <span className="eyebrow dark">Phòng thi Nghe · bản thử nghiệm</span>
+          <span className="eyebrow dark">Phòng thi {isReading ? "Đọc" : "Nghe"} · bản thử nghiệm</span>
           <h1>
             {topic.name} — Đề {test.version_label}
           </h1>
           {test.title && <p className="muted">{test.title}</p>}
           <div className="exam-start-meta">
             <span>
-              <b>{sections.length}</b> section
+              <b>{isReading ? readingPassages.length : sections.length}</b> {isReading ? "bài đọc" : "section"}
             </span>
             <span>
               <b>{questions.length}</b> câu hỏi
@@ -227,11 +238,23 @@ export default function ListeningExamV2Page() {
             </span>
           </div>
           <ul className="steps exam-start-steps">
-            <li>
-              Mỗi section bấm <strong>Bắt đầu</strong> riêng. Audio chạy <strong>liền một mạch</strong> — không tạm
-              dừng, không tua, <strong>không nghe lại</strong>.
-            </li>
-            <li>Giữa các section được nghỉ để chuẩn bị; hết audio còn {transferMin} phút chuyển đáp án.</li>
+            {isReading ? (
+              <>
+                <li>
+                  Màn rộng: bài đọc bên trái, câu hỏi bên phải. Điện thoại: bấm <strong>Bài đọc / Câu hỏi</strong> để
+                  chuyển qua lại.
+                </li>
+                <li>Làm được bao nhiêu câu tùy ý, không bắt buộc theo thứ tự.</li>
+              </>
+            ) : (
+              <>
+                <li>
+                  Mỗi section bấm <strong>Bắt đầu</strong> riêng. Audio chạy <strong>liền một mạch</strong> — không tạm
+                  dừng, không tua, <strong>không nghe lại</strong>.
+                </li>
+                <li>Giữa các section được nghỉ để chuẩn bị; hết audio còn {transferMin} phút chuyển đáp án.</li>
+              </>
+            )}
             <li>
               Câu nào ghi giới hạn số từ thì viết quá sẽ <strong>bị tính sai</strong> — hệ thống báo ngay khi gõ.
             </li>
@@ -260,8 +283,34 @@ export default function ListeningExamV2Page() {
   const answeredFlags = questions.map((q) => isAnswered(answers[q.id]));
 
   return (
-    <div className="exam-audio-shell">
-      {section?.media_url && (
+    <div className={isReading ? "exam-audio-shell v2-read-shell" : "exam-audio-shell"}>
+      {isReading && (
+        <div className="v2bar v2-readbar">
+          <span className="v2-readbar-title">Phòng thi Đọc</span>
+          <div className="v2-pane-toggle" role="tablist" aria-label="Chuyển giữa bài đọc và câu hỏi">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={pane === "read"}
+              className={pane === "read" ? "on" : ""}
+              onClick={() => setPane("read")}
+            >
+              Bài đọc
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={pane === "q"}
+              className={pane === "q" ? "on" : ""}
+              onClick={() => setPane("q")}
+            >
+              Câu hỏi
+            </button>
+          </div>
+          <strong className="v2bar-time">{secondsLeft === null ? "--:--" : fmtTime(secondsLeft)}</strong>
+        </div>
+      )}
+      {!isReading && section?.media_url && (
         <SectionAudioPlayer
           key={section.id}
           src={section.media_url}
@@ -274,76 +323,98 @@ export default function ListeningExamV2Page() {
       )}
       {ac.warning && <div className="warn-banner">{ac.warning}</div>}
 
-      <div className="exam-audio-body">
-        {sectionState === "done" && !isLastSection && (
-          <div className="v2-next">
-            <p>Xong Section {sectionIdx + 1}. Kiểm tra lại đáp án, sẵn sàng thì sang section tiếp theo.</p>
-            <button
-              className="btn primary"
-              onClick={() => {
-                setSectionIdx((i) => i + 1);
-                setSectionState("idle");
-              }}
-            >
-              Sang Section {sectionIdx + 2} →
-            </button>
+      <div className={isReading ? `exam-audio-body v2-split pane-${pane}` : "exam-audio-body"}>
+        {isReading && (
+          <div className="v2-split-read">
+            <ReadingPanel passages={readingPassages} />
           </div>
         )}
+        <div className={isReading ? "v2-split-q" : "v2-split-q plain"}>
+          {sectionState === "done" && !isLastSection && (
+            <div className="v2-next">
+              <p>Xong Section {sectionIdx + 1}. Kiểm tra lại đáp án, sẵn sàng thì sang section tiếp theo.</p>
+              <button
+                className="btn primary"
+                onClick={() => {
+                  setSectionIdx((i) => i + 1);
+                  setSectionState("idle");
+                }}
+              >
+                Sang Section {sectionIdx + 2} →
+              </button>
+            </div>
+          )}
 
-        {questions.map((q, i) => {
-          const v = answers[q.id];
-          const words = typeof v === "string" ? countWords(v) : 0;
-          const over = Boolean(q.max_words && typeof v === "string" && v.trim() && words > q.max_words);
-          // Ảnh sơ đồ hiện một lần, ngay trước câu đầu tiên của nhóm dùng nó.
-          const figure =
-            q.passage_id && questions.findIndex((x) => x.passage_id === q.passage_id) === i
-              ? imageByPassage.get(q.passage_id)
-              : undefined;
-          const letters = isLetterPick(q);
-          return (
-            <div
-              key={q.id}
-              data-q-index={i}
-              ref={(el) => {
-                questionRefs.current[i] = el;
-              }}
-              className={over ? "v2-q over" : "v2-q"}
-            >
-              {figure && <MapFigure src={figure} label={`Sơ đồ cho câu ${i + 1}`} />}
-              {letters ? (
-                <div className="card question exam-question-card">
-                  <div className="q-prompt">
-                    <span className="q-no">{i + 1}.</span> {q.prompt}
+          {questions.map((q, i) => {
+            const v = answers[q.id];
+            const words = typeof v === "string" ? countWords(v) : 0;
+            const over = Boolean(q.max_words && typeof v === "string" && v.trim() && words > q.max_words);
+            // Ảnh sơ đồ hiện một lần, ngay trước câu đầu tiên của nhóm dùng nó.
+            const figure =
+              q.passage_id && questions.findIndex((x) => x.passage_id === q.passage_id) === i
+                ? imageByPassage.get(q.passage_id)
+                : undefined;
+            const letters = isLetterPick(q);
+            // "Choose TWO letters A-E": chọn đủ số đáp án thì khoá các ô còn lại.
+            const capped = q.qtype === "multi" && Boolean(q.select_count);
+            return (
+              <div
+                key={q.id}
+                data-q-index={i}
+                ref={(el) => {
+                  questionRefs.current[i] = el;
+                }}
+                className={over ? "v2-q over" : "v2-q"}
+              >
+                {figure && <MapFigure src={figure} label={`Sơ đồ cho câu ${i + 1}`} />}
+                {capped ? (
+                  <div className="card question exam-question-card">
+                    <div className="q-prompt">
+                      <span className="q-no">{i + 1}.</span> {q.prompt}
+                    </div>
+                    <MultiChoice
+                      options={q.options}
+                      value={Array.isArray(v) ? v : []}
+                      selectCount={q.select_count}
+                      disabled={submitting}
+                      onChange={(val) => setAnswers((a) => ({ ...a, [q.id]: val }))}
+                    />
                   </div>
-                  <LetterChoice
-                    name={q.id}
-                    options={q.options}
-                    value={typeof v === "string" ? v : undefined}
+                ) : letters ? (
+                  <div className="card question exam-question-card">
+                    <div className="q-prompt">
+                      <span className="q-no">{i + 1}.</span> {q.prompt}
+                    </div>
+                    <LetterChoice
+                      name={q.id}
+                      options={q.options}
+                      value={typeof v === "string" ? v : undefined}
+                      disabled={submitting}
+                      onChange={(val) => setAnswers((a) => ({ ...a, [q.id]: val }))}
+                    />
+                  </div>
+                ) : (
+                  <QuestionView
+                    index={i + 1}
+                    q={q}
+                    value={v}
                     disabled={submitting}
                     onChange={(val) => setAnswers((a) => ({ ...a, [q.id]: val }))}
                   />
-                </div>
-              ) : (
-                <QuestionView
-                  index={i + 1}
-                  q={q}
-                  value={v}
-                  disabled={submitting}
-                  onChange={(val) => setAnswers((a) => ({ ...a, [q.id]: val }))}
-                />
-              )}
-              {q.max_words ? (
-                <p className={`v2-wordlimit ${over ? "over" : ""}`}>
-                  {over
-                    ? `Quá ${words - q.max_words} từ — tối đa ${q.max_words} từ, câu này sẽ bị tính sai.`
-                    : `Tối đa ${q.max_words} từ${words ? ` · đang ${words} từ` : ""}.`}
-                </p>
-              ) : null}
-            </div>
-          );
-        })}
+                )}
+                {q.max_words ? (
+                  <p className={`v2-wordlimit ${over ? "over" : ""}`}>
+                    {over
+                      ? `Quá ${words - q.max_words} từ — tối đa ${q.max_words} từ, câu này sẽ bị tính sai.`
+                      : `Tối đa ${q.max_words} từ${words ? ` · đang ${words} từ` : ""}.`}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
 
-        {submitErr && <ErrorBox msg={submitErr} />}
+          {submitErr && <ErrorBox msg={submitErr} />}
+        </div>
       </div>
 
       <QuestionNavigator
@@ -351,9 +422,9 @@ export default function ListeningExamV2Page() {
         answered={answeredFlags}
         flagged={flagged}
         current={current}
-        label={`${topic.name} · Section ${sectionIdx + 1}/${sections.length}${
-          overLimit.length ? ` · ${overLimit.length} câu quá số từ` : ""
-        }`}
+        label={`${topic.name}${
+          isReading ? "" : ` · Section ${sectionIdx + 1}/${sections.length}`
+        }${overLimit.length ? ` · ${overLimit.length} câu quá số từ` : ""}`}
         submitting={submitting}
         onJump={jumpTo}
         onToggleFlag={toggleFlag}
