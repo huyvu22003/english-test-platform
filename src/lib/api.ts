@@ -36,6 +36,7 @@ import type {
   WritingCorrection,
   WritingScores,
   WritingTopic,
+  TestImportDraft,
 } from "./types";
 
 // ---------- Internal Academy (chỉ tài khoản nội bộ đã đăng nhập) ----------
@@ -774,4 +775,25 @@ export async function getTestV2(testId: string): Promise<PublicTest> {
   const data = unwrap(res) as PublicTest;
   if (!data || !data.test) throw new Error("Không tìm thấy đề (hoặc đề đã bị khóa).");
   return data;
+}
+
+// ===== Nhập đề bằng AI =====
+// Bot gửi bản nháp qua Edge Function; app chỉ đọc, duyệt hoặc bỏ.
+
+export async function listTestImportDrafts(): Promise<TestImportDraft[]> {
+  return unwrap(
+    await db()
+      .from("test_import_drafts")
+      .select("*")
+      .in("status", ["suggested", "error"])
+      .order("created_at", { ascending: false }),
+  ) as TestImportDraft[];
+}
+
+export async function markTestImportApplied(draftId: string, testId: string): Promise<void> {
+  unwrap(await db().rpc("rpc_mark_test_import_applied", { p_draft_id: draftId, p_test_id: testId }));
+}
+
+export async function discardTestImportDraft(draftId: string): Promise<void> {
+  unwrap(await db().rpc("rpc_discard_test_import_draft", { p_draft_id: draftId }));
 }

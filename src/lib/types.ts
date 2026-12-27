@@ -470,3 +470,15 @@ export interface SessionSubmitResult {
   max_score?: number | null;
   band?: number | null;
 }
+
+/** Bản nháp đề do bot AI bóc từ file, chờ giáo viên duyệt. */
+export interface TestImportDraft {
+  id: string;
+  created_at: string;
+  source_name: string | null;
+  status: "suggested" | "applied" | "error" | "discarded";
+  payload: unknown;
+  error: string | null;
+  applied_test_id: string | null;
+  applied_at: string | null;
+}

@@ -28,6 +28,7 @@ const SubmissionsPage = lazy(() => import("./pages/admin/SubmissionsPage"));
 const RosterPage = lazy(() => import("./pages/admin/RosterPage"));
 const DiagnosticsPage = lazy(() => import("./pages/admin/DiagnosticsPage"));
 const ImportPage = lazy(() => import("./pages/admin/ImportPage"));
+const ImportAiPage = lazy(() => import("./pages/admin/ImportAiPage"));
 const SessionsPage = lazy(() => import("./pages/admin/SessionsPage"));
 const OperationsPage = lazy(() => import("./pages/admin/OperationsPage"));
 const StaffPage = lazy(() => import("./pages/admin/StaffPage"));
@@ -202,6 +203,14 @@ export default function App() {
                   element={
                     <RequireContent>
                       <ImportPage />
+                    </RequireContent>
+                  }
+                />
+                <Route
+                  path="nhap-ai"
+                  element={
+                    <RequireContent>
+                      <ImportAiPage />
                     </RequireContent>
                   }
                 />
