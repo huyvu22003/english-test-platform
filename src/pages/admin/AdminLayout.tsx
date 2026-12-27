@@ -80,6 +80,9 @@ export default function AdminLayout() {
               <NavLink to="/admin/import" className={({ isActive }) => (isActive ? "active" : "")}>
                 Nhập từ Excel
               </NavLink>
+              <NavLink to="/admin/nhap-ai" className={({ isActive }) => (isActive ? "active" : "")}>
+                Nhập đề bằng AI
+              </NavLink>
             </>
           )}
 

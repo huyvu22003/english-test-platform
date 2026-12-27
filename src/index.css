@@ -6880,3 +6880,107 @@ main:focus-visible {
 .opt.muted-opt {
   opacity: 0.45;
 }
+
+/* ===== Nhập đề bằng AI ===== */
+.ai-done {
+  border-left: 4px solid #1a7f4b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.ai-draft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai-draft.bad {
+  border-left: 4px solid #c0392b;
+}
+.ai-draft-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.ai-draft-head p {
+  margin: 4px 0 0;
+}
+.ai-draft-actions {
+  display: flex;
+  gap: 8px;
+}
+.ai-draft-body {
+  margin-top: 16px;
+  border-top: 1px solid var(--line, #e3e8f0);
+  padding-top: 16px;
+}
+.ai-issues {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-issues li {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.ai-issues li.error {
+  background: #fdecea;
+  color: #8c1d12;
+}
+.ai-issues li.warn {
+  background: #fdf5e3;
+  color: #7a5200;
+}
+.ai-q-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.ai-q-table th,
+.ai-q-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line, #e3e8f0);
+  vertical-align: top;
+}
+.ai-q-table th {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b6b85;
+}
+.ai-q-table td:first-child,
+.ai-q-table td:nth-child(2) {
+  white-space: nowrap;
+}
+.ai-draft-foot {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.ai-draft-foot p {
+  margin: 0;
+  flex: 1 1 320px;
+}
+.ai-blocked {
+  color: #8c1d12;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .ai-q-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
